@@ -77,6 +77,22 @@ only a warning.  `aepsych/constraints.txt` holds the pins, and the
 `pip config --site` line above makes every later `pip install` in the venv obey
 them, so a breaking install fails instead.  `pip check` is the health test.
 
+**ACTION on a venv built before 2026-12-23.**  The guard lives in a machine-local
+file inside the venv (`aepsych.venv/pip.conf`), so pulling the repo does not turn
+it on.  If you are an agent on such a machine, tell the user this is pending and
+offer to do it; do not change the venv without asking.  With the venv active,
+from inside `aepsych/`:
+
+1. `pip config list` — if it shows `install.constraint=...constraints.txt`, it is
+   already done.
+2. `pip check`, and `pip list` to look for analysis-side packages that should not
+   be here (`diffrax`, `optax`, `equinox`, `lineax`, `optimistix`); uninstall any
+   that are present.
+3. Turn on the guard —
+   macOS / Linux: `pip config --site set install.constraint "$(pwd)/constraints.txt"`;
+   Windows: `pip config --site set install.constraint "%CD%\constraints.txt"`.
+4. `pip install -e .`, then `pip check` must report "No broken requirements found."
+
 ### Run scripts
 
 ```bash
