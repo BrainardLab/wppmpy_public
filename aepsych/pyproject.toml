@@ -4,15 +4,23 @@ version = "0.1.0"
 requires-python = ">=3.12"
 description = "AEPsych experiment environment for wppmpy"
 
+# This venv only runs experiments and simulations.  Keep it small.
+#
 # aepsych 0.7.3 pins numpy<2.0, which is incompatible with JAX 0.5+.
 # We therefore pin JAX to the latest 0.4.x release, which supports numpy 1.x.
 # ellipsoids-elife2025 is installed from the eLife2025 repo so that dconfig,
 # analysis, and other modules can be imported without sys.path hacks.
+#
+# Do not install analysis-side packages (anything that needs current JAX) into
+# this venv: pip will upgrade jax / numpy / jaxtyping past the AEPsych pins
+# without stopping.  constraints.txt guards against that once the venv's pip is
+# pointed at it -- see the setup steps in README.md.
 dependencies = [
     "ellipsoids-elife2025 @ git+https://github.com/fh862/ellipsoids_public.git@main#subdirectory=ellipsoids",
     "aepsych==0.7.3",
+    "numpy<2",
     "jax<0.5",
-    "jaxlib",
+    "jaxlib<0.5",
     "plotly",
     "imageio",
 ]

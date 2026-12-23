@@ -1,0 +1,19 @@
+# pip constraints for the AEPsych experiment venv (aepsych/aepsych.venv).
+#
+# AEPsych 0.7.3 and its GP stack (botorch, gpytorch, linear-operator) need the
+# versions below.  pip does not protect the pins of packages that are already
+# installed: a later `pip install` of anything that wants current JAX will
+# upgrade these and only print a warning.
+#
+# To make such an install fail instead, point the venv's pip at this file once,
+# right after creating the venv (run from inside aepsych/, venv active):
+#
+#   pip config --site set install.constraint "$(pwd)/constraints.txt"
+#
+# After that every `pip install` in the venv is checked against these lines.
+# To check an existing venv:  pip check
+aepsych==0.7.3
+numpy<2
+jax<0.5
+jaxlib<0.5
+jaxtyping==0.2.19

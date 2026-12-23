@@ -103,11 +103,16 @@ In brief:
 cd aepsych
 python3 -m venv aepsych.venv
 source aepsych.venv/bin/activate
+pip config --site set install.constraint "$(pwd)/constraints.txt"
 pip install -e .
+pip check
 ```
 
 This installs the `wppmpy-aepsych` package, including `aepsych==0.7.3` and the
 `ellipsoids-elife2025` paper code (fetched automatically from GitHub).
+The `pip config` line makes later installs in this venv obey
+`aepsych/constraints.txt`, so nothing can upgrade jax or numpy past what AEPsych
+supports.  Keep analysis-side packages out of this venv.
 Machine-specific paths (network disk, stimulus files) are configured via
 `aepsych/generic/networkdisktest/local_config.json` (gitignored; copy from `.template`).
 

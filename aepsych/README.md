@@ -30,7 +30,9 @@ Then create the venv (from inside `aepsych/`):
 cd /path/to/wppmpy_public/aepsych
 ~/.pyenv/versions/3.12.2/bin/python3 -m venv aepsych.venv
 source aepsych.venv/bin/activate
+pip config --site set install.constraint "$(pwd)/constraints.txt"
 pip install -e .
+pip check                         # must report "No broken requirements found."
 ```
 
 ### Windows
@@ -38,8 +40,31 @@ pip install -e .
 ```bash
 python -m venv aepsych.venv
 aepsych.venv\Scripts\activate
+pip config --site set install.constraint "%CD%\constraints.txt"
 pip install -e .
+pip check
 ```
+
+### Keeping this venv isolated
+
+`aepsych==0.7.3` pins `numpy<2.0`, which rules out JAX 0.5+ (it requires
+numpy>=2.0).  The analysis environment needs current JAX, so the two live in
+separate venvs, and this one must not pick up analysis dependencies.
+
+- **Do not install analysis-side packages here** (anything that needs current
+  JAX, such as diffrax or optax).  pip does not protect the pins of packages that
+  are already installed, so such an install upgrades jax, numpy and jaxtyping past
+  what AEPsych supports and only prints a warning.
+- The `pip config --site` line writes `aepsych.venv/pip.conf`, which makes every
+  `pip install` in this venv obey `constraints.txt`.  An install that would break
+  the pins then fails with `ResolutionImpossible` instead of going through.
+- `pip check` reports whether an existing venv has drifted.
+- The `ellipsoids_public` code in this venv is a snapshot taken at install time,
+  and re-running `pip install -e .` does not refresh it.  To update it:
+  ```bash
+  pip install --force-reinstall --no-deps \
+      "ellipsoids-elife2025 @ git+https://github.com/fh862/ellipsoids_public.git@main#subdirectory=ellipsoids"
+  ```
 
 ### Verifying tkinter works
 

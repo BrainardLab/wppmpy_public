@@ -61,11 +61,21 @@ aepsych/
 cd aepsych
 python3 -m venv aepsych.venv
 source aepsych.venv/bin/activate
+pip config --site set install.constraint "$(pwd)/constraints.txt"
 pip install -e .
+pip check
 ```
 
 `ellipsoids-elife2025` is fetched automatically from the `main` branch of
-`fh862/ellipsoids_public` on GitHub — no manual clone needed.
+`fh862/ellipsoids_public` on GitHub — no manual clone needed.  It is a snapshot
+taken at install time; `aepsych/README.md` gives the command to refresh it.
+
+**Keep this venv isolated.**  It only runs experiments and simulations.  Never
+install analysis-side packages (anything needing current JAX, e.g. diffrax or
+optax) into it: pip upgrades jax / numpy / jaxtyping past the AEPsych pins with
+only a warning.  `aepsych/constraints.txt` holds the pins, and the
+`pip config --site` line above makes every later `pip install` in the venv obey
+them, so a breaking install fails instead.  `pip check` is the health test.
 
 ### Run scripts
 
