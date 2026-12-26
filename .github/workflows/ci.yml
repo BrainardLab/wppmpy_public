@@ -77,7 +77,7 @@ jobs:
 
           echo "Upgrading pip and installing tools"
           $VENV_PY -m pip install --upgrade pip
-          $VENV_PY -m pip install ruff mypy pytest numpy matplotlib
+          $VENV_PY -m pip install ruff mypy pytest numpy scipy matplotlib
 
       - name: Run Ruff (lint + format check)
         shell: bash -l {0}

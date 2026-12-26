@@ -7,6 +7,8 @@ Each test builds a small calibration folder in a temporary directory:
   load_cal_matrix              – values, file naming for the default and for
                                  another calibration, missing matrix
   load_b_monitor               – spectra and wavelength sampling
+  published 2D data set        – the older flat layout, read with the same
+                                 calls, for calibration 02242025 only
 """
 
 from pathlib import Path
@@ -16,6 +18,7 @@ import pytest
 import scipy.io
 
 from toolbox.cal_matrices.cal_matrices import (
+    PUBLISHED_2D_DATE,
     cal_matrices_dir_from_config,
     cal_output_dir,
     load_b_monitor,
@@ -99,3 +102,82 @@ def test_load_b_monitor(cal_root: Path) -> None:
     b_monitor, s_color = load_b_monitor(cal_root, DATE)
     np.testing.assert_allclose(b_monitor, B_MONITOR)
     np.testing.assert_allclose(s_color, S_COLOR)
+
+
+# ── The published 2D data set: flat folder, "_copy" names, XYZ2015 ────────────
+
+M_RGB_TO_XYZ_PHYS = np.array([[40.0, 30.0, 20.0], [20.0, 70.0, 7.0], [1.0, 9.0, 99.0]])
+B_MONITOR_PUBLISHED = np.arange(603.0).reshape(201, 3)
+
+
+@pytest.fixture
+def published_root(tmp_path: Path) -> Path:
+    """A folder laid out like the published "Transformation matrices" folder."""
+    root = tmp_path / "Transformation matrices"
+    root.mkdir()
+    tag = f"DELL_{PUBLISHED_2D_DATE}_copy.csv"
+    np.savetxt(root / f"M_RGBToLMS_{tag}", M_RGB_TO_LMS, delimiter=",")
+    np.savetxt(root / f"M_RGBToXYZ2015_{tag}", M_RGB_TO_XYZ_PHYS, delimiter=",")
+    scipy.io.savemat(
+        str(root / f"B_monitor_dell_{PUBLISHED_2D_DATE}.mat"),
+        {"B_monitor": B_MONITOR_PUBLISHED},  # no Scolor, as published
+    )
+    return root
+
+
+def test_published_matrix(published_root: Path) -> None:
+    loaded = load_cal_matrix(published_root, "M_RGBToLMS", PUBLISHED_2D_DATE)
+    np.testing.assert_allclose(loaded, M_RGB_TO_LMS)
+
+
+def test_published_observer_is_asked_for_by_the_new_name(published_root: Path) -> None:
+    loaded = load_cal_matrix(published_root, "M_RGBToXYZCIEPhys", PUBLISHED_2D_DATE)
+    np.testing.assert_allclose(loaded, M_RGB_TO_XYZ_PHYS)
+
+
+def test_published_observer_name_is_refused(published_root: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="M_RGBToXYZCIEPhys"):
+        load_cal_matrix(published_root, "M_RGBToXYZ2015", PUBLISHED_2D_DATE)
+
+
+def test_published_missing_matrix_lists_new_names(published_root: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="M_RGBToXYZCIEPhys"):
+        load_cal_matrix(published_root, "M_LSPlaneToRGB", PUBLISHED_2D_DATE)
+
+
+def test_published_layout_only_for_its_date(published_root: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="Output_02012026_texture_right"):
+        load_cal_matrix(published_root, "M_RGBToLMS", "02012026")
+
+
+def test_published_layout_only_for_default_calibration(published_root: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="texture_left"):
+        load_cal_matrix(
+            published_root, "M_RGBToLMS", PUBLISHED_2D_DATE, which_cal="texture_left"
+        )
+
+
+def test_output_folder_wins_over_published_files(published_root: Path) -> None:
+    out_dir = published_root / f"Output_{PUBLISHED_2D_DATE}_texture_right"
+    out_dir.mkdir()
+    other = M_RGB_TO_LMS * 2.0
+    np.savetxt(
+        out_dir / f"M_RGBToLMS_DELL_{PUBLISHED_2D_DATE}.csv", other, delimiter=","
+    )
+    loaded = load_cal_matrix(published_root, "M_RGBToLMS", PUBLISHED_2D_DATE)
+    np.testing.assert_allclose(loaded, other)
+
+
+def test_published_b_monitor_gets_its_wavelength_sampling(published_root: Path) -> None:
+    b_monitor, s_color = load_b_monitor(published_root, PUBLISHED_2D_DATE)
+    np.testing.assert_allclose(b_monitor, B_MONITOR_PUBLISHED)
+    np.testing.assert_allclose(s_color, [380.0, 2.0, 201.0])
+
+
+def test_published_b_monitor_with_wrong_length_is_refused(published_root: Path) -> None:
+    scipy.io.savemat(
+        str(published_root / f"B_monitor_dell_{PUBLISHED_2D_DATE}.mat"),
+        {"B_monitor": B_MONITOR},  # 4 samples, not 201
+    )
+    with pytest.raises(ValueError, match="201"):
+        load_b_monitor(published_root, PUBLISHED_2D_DATE)

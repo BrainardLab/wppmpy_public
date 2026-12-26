@@ -2,9 +2,7 @@
     "_comment": "Copy to local_config.json. The defaults store data/analysis within the repo under local/ (git-ignored). Change data_dir and analysis_dir to any absolute path on this machine if you prefer data elsewhere (e.g. a shared network drive). Relative paths are resolved from the repo root. Both must be non-empty and different. data_repo is only read by download_data.py.",
     "data_dir": "local/data/upenn/hong_etal_2025",
     "analysis_dir": "local/analysis/upenn/hong_etal_2025",
-    "_comment_dirs": "calibration_dir: absolute path to the directory containing monitor calibration CSV files (M_2DWToRGB_*.csv etc). download_data.py places these at <data_dir>/Calibration and transformation/Transformation matrices.",
-    "calibration_dir": "",
-    "_comment_cal_matrices": "cal_matrices_dir: optional, and not used by the notebooks in this repository; leave it empty. It is read by analyses in the private companion repository: the folder that holds one Output_<date>_<whichCal> folder of matrices per monitor calibration.",
+    "_comment_cal_matrices": "cal_matrices_dir: required. The folder of monitor calibration matrices. For the data fetched by download_data.py, set it to <data_dir>/Calibration and transformation/Transformation matrices (an absolute path, or a path relative to the repo root). It may instead be a folder that holds one Output_<date>_<whichCal> folder of matrices per monitor calibration.",
     "cal_matrices_dir": "",
     "data_repo": "https://osf.io/k27js",
     "aepsych_config_file": ""

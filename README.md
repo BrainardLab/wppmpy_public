@@ -61,6 +61,11 @@ in `analysis/upenn/hong_etal_2025/local_config.json` — defaults to `local/data
 python analysis/upenn/hong_etal_2025/download_data.py
 ```
 
+Then set `cal_matrices_dir` in that `local_config.json` to the folder of monitor
+calibration matrices.  The notebooks stop with an error if it is empty.  For the
+downloaded data it is `<data_dir>/Calibration and transformation/Transformation matrices`,
+e.g. `local/data/upenn/hong_etal_2025/Calibration and transformation/Transformation matrices`.
+
 ### GPU acceleration (optional)
 
 **NVIDIA GPU (CUDA 12):**
@@ -140,7 +145,9 @@ On a fresh clone:
    Note the pytest hook runs `python`, so commit with `analysis.venv`
    activated.
 3. Download the data: `python analysis/upenn/hong_etal_2025/download_data.py`
-   (or copy `local/` from the old machine — it is plain data and moves fine).
+   (or copy `local/` from the old machine — it is plain data and moves fine),
+   and set `cal_matrices_dir` in `analysis/upenn/hong_etal_2025/local_config.json`
+   (see "Installation — analysis environment" above).
 4. For the experiment environment, create
    `aepsych/generic/networkdisktest/local_config.json` from its `.template`
    and set the machine-specific paths.  Watch out for Dropbox: newer clients
