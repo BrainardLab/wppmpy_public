@@ -181,6 +181,7 @@ Run locally: `analysis/upenn/hong_etal_2025/ellipses_from_tables.ipynb`
 ```
 toolbox/                          # reusable Python modules (analysis environment)
   basis_posterior/                # Bayesian posterior for finite basis models
+  cal_matrices/                   # load monitor calibration matrices by calibration date
 
 tutorial/
   example_finitebasis_gaussian/   # introductory Bayesian inference notebook

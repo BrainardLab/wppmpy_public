@@ -6,6 +6,7 @@
 wppmpy_public/
   toolbox/          # installed Python package (pip install -e .)
     basis_posterior/
+    cal_matrices/   # load monitor calibration matrices by calibration date
   tutorial/         # introductory notebooks
     example_finitebasis_gaussian/
   analysis/         # analysis notebooks and scripts

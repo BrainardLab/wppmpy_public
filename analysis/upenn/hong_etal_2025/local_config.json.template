@@ -4,6 +4,8 @@
     "analysis_dir": "local/analysis/upenn/hong_etal_2025",
     "_comment_dirs": "calibration_dir: absolute path to the directory containing monitor calibration CSV files (M_2DWToRGB_*.csv etc). download_data.py places these at <data_dir>/Calibration and transformation/Transformation matrices.",
     "calibration_dir": "",
+    "_comment_cal_matrices": "cal_matrices_dir: optional, and not used by the notebooks in this repository; leave it empty. It is read by analyses in the private companion repository: the folder that holds one Output_<date>_<whichCal> folder of matrices per monitor calibration.",
+    "cal_matrices_dir": "",
     "data_repo": "https://osf.io/k27js",
     "aepsych_config_file": ""
 }
